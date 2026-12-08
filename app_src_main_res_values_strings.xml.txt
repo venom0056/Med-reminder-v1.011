@@ -1,0 +1,106 @@
+<resources>
+    <string name="app_name">Med Reminder</string>
+    <string name="app_version">v1.0</string>
+    <string name="splash_tagline">Family Medication &amp; Dose Companion</string>
+    <string name="splash_credit">Created by Prasanjeet</string>
+    <string name="main_title">Med Reminder</string>
+    <string name="subtitle_tagline">Smart daily schedules for everyone in your family</string>
+
+    <!-- Family Profiles -->
+    <string name="profiles_section_title">Family Profiles</string>
+    <string name="add_profile_button">Add Profile</string>
+    <string name="add_profile_dialog_title">Create Family Profile</string>
+    <string name="edit_profile_dialog_title">Edit Profile</string>
+    <string name="profile_name_label">Person\'s Name or ID</string>
+    <string name="profile_name_placeholder">e.g. Dad, Mom, Grandma</string>
+    <string name="profile_relation_label">Role / Note (optional)</string>
+    <string name="profile_relation_placeholder">e.g. Father, Morning Care</string>
+    <string name="profile_create_confirm">Create</string>
+    <string name="profile_save_confirm">Save</string>
+    <string name="profile_delete">Delete Profile</string>
+    <string name="profile_error_empty">Please enter a profile name.</string>
+    <string name="profile_error_duplicate">A profile with this name already exists.</string>
+
+    <!-- Add Medicine Form -->
+    <string name="form_title">Add Medicine Reminder</string>
+    <string name="medicine_name_label">Medicine Name</string>
+    <string name="medicine_name_placeholder">e.g. Vitamin D3, Metformin</string>
+    <string name="pill_quantity_label">Number of Pills</string>
+    <string name="reminder_timing_label">Reminder Timing</string>
+    <string name="reminder_tone_label">Reminder Tone</string>
+    <string name="preview_tone">Preview</string>
+    <string name="stop_preview">Stop</string>
+    <string name="ok_save_button">OK</string>
+    <string name="error_empty_medicine">Please enter a medicine name.</string>
+    <string name="error_invalid_quantity">Enter at least 1 pill.</string>
+
+    <!-- Schedule List & Stats -->
+    <string name="schedule_section_title">Medication Schedule</string>
+    <string name="stat_active">Active</string>
+    <string name="stat_taken">Taken</string>
+    <string name="stat_due_soon">Due Now</string>
+    <string name="badge_taken">TAKEN</string>
+    <string name="badge_active">ACTIVE</string>
+    <string name="badge_due">DUE NOW</string>
+    <string name="action_taken">Mark Taken</string>
+    <string name="action_rearm">Schedule Again</string>
+    <string name="action_delete">Delete</string>
+    <string name="empty_schedule_title">No medicines scheduled yet</string>
+    <string name="empty_schedule_subtitle">Use the form to add a medicine, pill count, reminder time, and tone for this profile.</string>
+
+    <!-- Time Picker -->
+    <string name="time_picker_title">Select Reminder Time</string>
+    <string name="picker_confirm">Confirm</string>
+    <string name="picker_cancel">Cancel</string>
+
+    <!-- Smart Alert Modal & Notifications -->
+    <string name="reminder_alert_title">Medication Time</string>
+    <string name="reminder_alarm_ringing">Reminder Tone Playing</string>
+    <string name="reminder_alarm_silenced">Tone Silenced</string>
+    <string name="reminder_silence_audio">Silence Tone</string>
+    <string name="reminder_taken_dismiss">Taken / Dismiss</string>
+    <string name="notification_channel_name">Medication Reminders</string>
+    <string name="notification_channel_desc">Alerts when it is time for a family member to take their medicine</string>
+
+    <!-- Profile & Menu Sheet -->
+    <string name="menu_title">Profile &amp; Menu</string>
+    <string name="menu_open_cd">Open profile and settings menu</string>
+    <string name="menu_settings_title">Settings</string>
+    <string name="menu_settings_subtitle">Time format, snooze duration &amp; default tone</string>
+    <string name="menu_notifications_title">Notification Control</string>
+    <string name="menu_notifications_subtitle">Permission status, system settings &amp; test alert</string>
+    <string name="menu_help_title">Help</string>
+    <string name="menu_help_subtitle">Quick 3-step guide to using Med Reminder</string>
+    <string name="menu_about_title">About</string>
+    <string name="menu_about_subtitle">App info, how it helps &amp; developer credit</string>
+
+    <!-- Settings -->
+    <string name="settings_time_format_title">24-Hour Time Format</string>
+    <string name="settings_time_format_desc">Display scheduled medication times in 24-hour format</string>
+    <string name="settings_snooze_title">Default Snooze Duration</string>
+    <string name="settings_default_tone_title">Default Reminder Tone</string>
+
+    <!-- Notification Control -->
+    <string name="notif_status_title">Notification Permission</string>
+    <string name="alarm_status_title">Alarm Scheduling</string>
+    <string name="open_notif_settings">Open App Notification Settings</string>
+    <string name="send_test_notif">Test Notification</string>
+    <string name="test_notif_sent_msg">Test notification sent! Check your notification shade.</string>
+    <string name="test_notif_blocked_msg">Notifications are turned off. Tap Open App Notification Settings to enable them.</string>
+
+    <!-- Help 3-Step Guide -->
+    <string name="help_step1_title">1. Create or Switch a Family Profile</string>
+    <string name="help_step1_desc">Select Self, Dad, Mom, or tap Add Profile to create a dedicated medication schedule for any family member.</string>
+    <string name="help_step2_title">2. Add Medicine, Pills, Timing &amp; Tone</string>
+    <string name="help_step2_desc">Enter the medicine name, exact pill count, pick the daily reminder time, preview and choose a tone, then tap OK.</string>
+    <string name="help_step3_title">3. Respond to Alerts &amp; Mark Taken</string>
+    <string name="help_step3_desc">When the time arrives, a pop-up and notification show who needs which medicine and how many pills. Tap Taken / Dismiss once taken.</string>
+
+    <!-- About Screen -->
+    <string name="about_app_version">Med Reminder (v1.0)</string>
+    <string name="about_developer_credit">Created &amp; Developed by Prasanjeet</string>
+    <string name="about_overview_heading">About Med Reminder</string>
+    <string name="about_overview_body">Med Reminder is designed to help individuals and families stay on top of their daily medications without missing a dose.</string>
+    <string name="about_how_it_works_heading">How It Helps &amp; Works</string>
+    <string name="about_how_it_works_body">You can create separate profiles for each family member (like Self, Mom, Dad), enter the exact medicine name, number of pills, scheduled timing, and custom alert tone, and receive timely pop-up and audio alerts showing exactly who needs to take which medicine and how many pills.</string>
+</resources>

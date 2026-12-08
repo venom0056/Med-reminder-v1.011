@@ -1,0 +1,622 @@
+package com.example.ui
+
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.MedicalServices
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.R
+import com.example.data.FamilyProfile
+import com.example.ui.components.FamilyProfileBar
+import com.example.ui.components.MedicineFormCard
+import com.example.ui.components.MedicineReminderCard
+import com.example.ui.components.ProfileEditorDialog
+import com.example.ui.components.ProfileMenuSheet
+import com.example.ui.components.ReminderAlertDialog
+import com.example.ui.components.TimePickerDialogModal
+import com.example.ui.theme.AlertCoral
+import com.example.ui.theme.AlertCoralBg
+import com.example.ui.theme.BorderHairline
+import com.example.ui.theme.DeepTeal
+import com.example.ui.theme.InkMuted
+import com.example.ui.theme.InkPrimary
+import com.example.ui.theme.InkSecondary
+import com.example.ui.theme.MintWash
+import com.example.ui.theme.OnAccentWhite
+import com.example.ui.theme.PearlCanvas
+import com.example.ui.theme.PureCard
+import com.example.ui.theme.SoftSurface
+import com.example.ui.theme.TealSoftBorder
+import com.example.ui.theme.VitalTeal
+import com.example.ui.theme.WellnessGreen
+import com.example.ui.theme.WellnessGreenBg
+import com.example.ui.theme.profileAccentColor
+
+@Composable
+fun MedReminderScreen(
+    viewModel: MedReminderViewModel,
+    modifier: Modifier = Modifier
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    var showTimePicker by remember { mutableStateOf(false) }
+    var showCreateProfileDialog by remember { mutableStateOf(false) }
+    var showProfileMenuSheet by remember { mutableStateOf(false) }
+    var editingProfile by remember { mutableStateOf<FamilyProfile?>(null) }
+
+    val context = LocalContext.current
+    val focusManager = LocalFocusManager.current
+
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+        onResult = { /* In-app modal & tone alert always work even if notification permission is declined */ }
+    )
+
+    val handleSaveMedicine = {
+        val saved = viewModel.saveMedicineReminder()
+        if (saved) {
+            focusManager.clearFocus()
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                val granted = ContextCompat.checkSelfPermission(
+                    context,
+                    Manifest.permission.POST_NOTIFICATIONS
+                ) == PackageManager.PERMISSION_GRANTED
+                if (!granted) {
+                    notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                }
+            }
+        }
+    }
+
+    val backgroundBrush = Brush.verticalGradient(
+        colors = listOf(MintWash, PearlCanvas, PearlCanvas)
+    )
+
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(backgroundBrush)
+            .testTag("main_screen")
+    ) {
+        Scaffold(
+            containerColor = Color.Transparent,
+            contentWindowInsets = WindowInsets.safeDrawing
+        ) { innerPadding ->
+            BoxWithConstraints(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+            ) {
+                val isExpanded = maxWidth >= 840.dp
+
+                if (isExpanded) {
+                    // Wide / Tablet / Web Desktop Two-Pane Layout
+                    Row(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = 24.dp, vertical = 16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(24.dp)
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .weight(0.45f)
+                                .fillMaxHeight()
+                                .verticalScroll(rememberScrollState()),
+                            verticalArrangement = Arrangement.spacedBy(16.dp)
+                        ) {
+                            HeaderSection(
+                                activeProfile = uiState.activeProfile,
+                                activeCount = uiState.activeCount,
+                                dueCount = uiState.dueCount,
+                                takenCount = uiState.takenCount,
+                                onOpenProfileMenu = { showProfileMenuSheet = true }
+                            )
+                            FamilyProfileBar(
+                                profiles = uiState.profiles,
+                                activeProfile = uiState.activeProfile,
+                                onSelectProfile = viewModel::selectProfile,
+                                onCreateProfileClick = { showCreateProfileDialog = true },
+                                onEditProfileClick = { editingProfile = it }
+                            )
+                            MedicineFormCard(
+                                activeProfile = uiState.activeProfile,
+                                medicineNameInput = uiState.medicineNameInput,
+                                pillQuantityInput = uiState.pillQuantityInput,
+                                selectedHour = uiState.selectedHour,
+                                selectedMinute = uiState.selectedMinute,
+                                selectedTone = uiState.selectedTone,
+                                isPreviewingTone = uiState.isPreviewingTone,
+                                medicineError = uiState.medicineError,
+                                quantityError = uiState.quantityError,
+                                currentTimeMillis = uiState.currentTimeMillis,
+                                use24HourFormat = uiState.use24HourFormat,
+                                onMedicineNameChange = viewModel::onMedicineNameChange,
+                                onPillQuantityChange = viewModel::onPillQuantityChange,
+                                onStepQuantity = viewModel::stepPillQuantity,
+                                onOpenTimePicker = { showTimePicker = true },
+                                onToneSelected = viewModel::onToneSelected,
+                                onToggleTonePreview = viewModel::toggleTonePreview,
+                                onSaveClick = handleSaveMedicine
+                            )
+                        }
+
+                        Column(
+                            modifier = Modifier
+                                .weight(0.55f)
+                                .fillMaxHeight(),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            ScheduleHeaderRow(profileName = uiState.activeProfile?.name)
+
+                            LazyColumn(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .testTag("reminder_list"),
+                                contentPadding = PaddingValues(bottom = 24.dp),
+                                verticalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                if (uiState.profileReminders.isEmpty()) {
+                                    item(key = "empty_state") {
+                                        EmptyScheduleCard(profileName = uiState.activeProfile?.name)
+                                    }
+                                } else {
+                                    items(
+                                        items = uiState.profileReminders,
+                                        key = { it.id }
+                                    ) { reminder ->
+                                        MedicineReminderCard(
+                                            reminder = reminder,
+                                            currentTimeMillis = uiState.currentTimeMillis,
+                                            use24HourFormat = uiState.use24HourFormat,
+                                            onToggleTaken = { viewModel.toggleReminderTaken(reminder) },
+                                            onDelete = { viewModel.deleteReminder(reminder) },
+                                            modifier = Modifier.animateItem()
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    // Compact Mobile Layout: Centered Single Scrollable Feed
+                    LazyColumn(
+                        modifier = Modifier
+                            .widthIn(max = 640.dp)
+                            .fillMaxWidth()
+                            .align(Alignment.TopCenter)
+                            .fillMaxHeight()
+                            .testTag("reminder_list"),
+                        contentPadding = PaddingValues(
+                            start = 16.dp,
+                            end = 16.dp,
+                            top = 12.dp,
+                            bottom = 28.dp
+                        ),
+                        verticalArrangement = Arrangement.spacedBy(14.dp)
+                    ) {
+                        item(key = "header") {
+                            HeaderSection(
+                                activeProfile = uiState.activeProfile,
+                                activeCount = uiState.activeCount,
+                                dueCount = uiState.dueCount,
+                                takenCount = uiState.takenCount,
+                                onOpenProfileMenu = { showProfileMenuSheet = true }
+                            )
+                        }
+
+                        item(key = "profiles") {
+                            FamilyProfileBar(
+                                profiles = uiState.profiles,
+                                activeProfile = uiState.activeProfile,
+                                onSelectProfile = viewModel::selectProfile,
+                                onCreateProfileClick = { showCreateProfileDialog = true },
+                                onEditProfileClick = { editingProfile = it }
+                            )
+                        }
+
+                        item(key = "medicine_form") {
+                            MedicineFormCard(
+                                activeProfile = uiState.activeProfile,
+                                medicineNameInput = uiState.medicineNameInput,
+                                pillQuantityInput = uiState.pillQuantityInput,
+                                selectedHour = uiState.selectedHour,
+                                selectedMinute = uiState.selectedMinute,
+                                selectedTone = uiState.selectedTone,
+                                isPreviewingTone = uiState.isPreviewingTone,
+                                medicineError = uiState.medicineError,
+                                quantityError = uiState.quantityError,
+                                currentTimeMillis = uiState.currentTimeMillis,
+                                use24HourFormat = uiState.use24HourFormat,
+                                onMedicineNameChange = viewModel::onMedicineNameChange,
+                                onPillQuantityChange = viewModel::onPillQuantityChange,
+                                onStepQuantity = viewModel::stepPillQuantity,
+                                onOpenTimePicker = { showTimePicker = true },
+                                onToneSelected = viewModel::onToneSelected,
+                                onToggleTonePreview = viewModel::toggleTonePreview,
+                                onSaveClick = handleSaveMedicine
+                            )
+                        }
+
+                        item(key = "schedule_header") {
+                            ScheduleHeaderRow(profileName = uiState.activeProfile?.name)
+                        }
+
+                        if (uiState.profileReminders.isEmpty()) {
+                            item(key = "empty_state") {
+                                EmptyScheduleCard(profileName = uiState.activeProfile?.name)
+                            }
+                        } else {
+                            items(
+                                items = uiState.profileReminders,
+                                key = { it.id }
+                            ) { reminder ->
+                                MedicineReminderCard(
+                                    reminder = reminder,
+                                    currentTimeMillis = uiState.currentTimeMillis,
+                                    use24HourFormat = uiState.use24HourFormat,
+                                    onToggleTaken = { viewModel.toggleReminderTaken(reminder) },
+                                    onDelete = { viewModel.deleteReminder(reminder) },
+                                    modifier = Modifier.animateItem()
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (showTimePicker) {
+        TimePickerDialogModal(
+            initialHour = uiState.selectedHour,
+            initialMinute = uiState.selectedMinute,
+            use24Hour = uiState.use24HourFormat,
+            onDismiss = { showTimePicker = false },
+            onTimeConfirmed = { hour, minute ->
+                viewModel.onTimeSelected(hour, minute)
+                showTimePicker = false
+            }
+        )
+    }
+
+    if (showProfileMenuSheet) {
+        ProfileMenuSheet(
+            profiles = uiState.profiles,
+            activeProfile = uiState.activeProfile,
+            use24HourFormat = uiState.use24HourFormat,
+            snoozeMinutes = uiState.snoozeMinutes,
+            defaultTone = uiState.defaultTone,
+            onDismiss = { showProfileMenuSheet = false },
+            onSelectProfile = viewModel::selectProfile,
+            onEditProfile = {
+                showProfileMenuSheet = false
+                editingProfile = it
+            },
+            onCreateProfile = {
+                showProfileMenuSheet = false
+                showCreateProfileDialog = true
+            },
+            onToggle24HourFormat = viewModel::setUse24HourFormat,
+            onSelectSnoozeMinutes = viewModel::setSnoozeMinutes,
+            onSelectDefaultTone = viewModel::setDefaultTone,
+            onRequestNotificationPermission = {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                }
+            },
+            onSendTestNotification = viewModel::sendTestNotification
+        )
+    }
+
+    if (showCreateProfileDialog) {
+        ProfileEditorDialog(
+            editingProfile = null,
+            canDelete = false,
+            onDismiss = { showCreateProfileDialog = false },
+            onSave = { name, relation ->
+                viewModel.createProfile(name, relation)
+            }
+        )
+    }
+
+    editingProfile?.let { profileToEdit ->
+        ProfileEditorDialog(
+            editingProfile = profileToEdit,
+            canDelete = uiState.profiles.size > 1,
+            onDismiss = { editingProfile = null },
+            onSave = { name, relation ->
+                viewModel.updateProfile(profileToEdit, name, relation)
+            },
+            onDelete = { viewModel.deleteProfile(it) }
+        )
+    }
+
+    val alertReminder = uiState.activeAlertReminder
+    if (alertReminder != null) {
+        ReminderAlertDialog(
+            reminder = alertReminder,
+            isAlarmPlaying = uiState.isAlarmPlaying,
+            use24HourFormat = uiState.use24HourFormat,
+            snoozeMinutes = uiState.snoozeMinutes,
+            onSilenceAudio = viewModel::silenceAlertAudio,
+            onSnooze = { viewModel.snoozeAlertReminder(alertReminder) },
+            onTakenAndDismiss = { viewModel.takeAndDismissAlert(alertReminder) }
+        )
+    }
+}
+
+@Composable
+private fun HeaderSection(
+    activeProfile: FamilyProfile?,
+    activeCount: Int,
+    dueCount: Int,
+    takenCount: Int,
+    onOpenProfileMenu: () -> Unit
+) {
+    val profileAccent = profileAccentColor(activeProfile?.avatarColorIndex ?: 0)
+    val profileInitial = activeProfile?.name?.take(1)?.uppercase() ?: "M"
+
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Surface(
+                shape = CircleShape,
+                color = PureCard,
+                border = BorderStroke(1.5.dp, TealSoftBorder),
+                shadowElevation = 2.dp,
+                modifier = Modifier.size(48.dp)
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.img_med_splash_logo_1795079272878),
+                    contentDescription = stringResource(R.string.app_name),
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clip(CircleShape)
+                )
+            }
+
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.main_title),
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = InkPrimary,
+                    modifier = Modifier.testTag("main_title")
+                )
+                Text(
+                    text = stringResource(R.string.subtitle_tagline),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = InkSecondary
+                )
+            }
+
+            // Top-right Instagram-style circular profile avatar menu button
+            val menuOpenCd = stringResource(R.string.menu_open_cd)
+            Surface(
+                shape = CircleShape,
+                color = PureCard,
+                border = BorderStroke(2.dp, profileAccent),
+                shadowElevation = 2.dp,
+                modifier = Modifier
+                    .size(48.dp)
+                    .clip(CircleShape)
+                    .semantics {
+                        contentDescription = menuOpenCd
+                        role = Role.Button
+                    }
+                    .clickable(onClick = onOpenProfileMenu)
+                    .testTag("header_profile_menu_button")
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(3.dp)
+                        .clip(CircleShape)
+                        .background(profileAccent),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = profileInitial,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = OnAccentWhite
+                    )
+                }
+            }
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            StatBadge(
+                label = stringResource(R.string.stat_active),
+                count = activeCount,
+                accentColor = DeepTeal,
+                bgColor = MintWash,
+                modifier = Modifier.weight(1f)
+            )
+            StatBadge(
+                label = stringResource(R.string.stat_due_soon),
+                count = dueCount,
+                accentColor = if (dueCount > 0) AlertCoral else InkSecondary,
+                bgColor = if (dueCount > 0) AlertCoralBg else PureCard,
+                modifier = Modifier.weight(1f)
+            )
+            StatBadge(
+                label = stringResource(R.string.stat_taken),
+                count = takenCount,
+                accentColor = WellnessGreen,
+                bgColor = WellnessGreenBg,
+                modifier = Modifier.weight(1f)
+            )
+        }
+    }
+}
+
+@Composable
+private fun StatBadge(
+    label: String,
+    count: Int,
+    accentColor: Color,
+    bgColor: Color,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(14.dp),
+        color = bgColor,
+        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.28f))
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 9.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = InkSecondary
+            )
+            Text(
+                text = count.toString(),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
+                color = accentColor
+            )
+        }
+    }
+}
+
+@Composable
+private fun ScheduleHeaderRow(profileName: String?) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(
+            text = if (profileName != null) {
+                "$profileName's ${stringResource(R.string.schedule_section_title)}"
+            } else {
+                stringResource(R.string.schedule_section_title)
+            },
+            style = MaterialTheme.typography.titleLarge,
+            color = InkPrimary
+        )
+    }
+}
+
+@Composable
+private fun EmptyScheduleCard(profileName: String?) {
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("empty_schedule_card"),
+        shape = RoundedCornerShape(20.dp),
+        color = PureCard,
+        border = BorderStroke(1.dp, BorderHairline)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp, vertical = 32.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(56.dp)
+                    .clip(CircleShape)
+                    .background(SoftSurface),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.MedicalServices,
+                    contentDescription = null,
+                    tint = VitalTeal,
+                    modifier = Modifier.size(28.dp)
+                )
+            }
+            Text(
+                text = if (profileName != null) {
+                    "No medicines for $profileName"
+                } else {
+                    stringResource(R.string.empty_schedule_title)
+                },
+                style = MaterialTheme.typography.titleMedium,
+                color = InkPrimary,
+                textAlign = TextAlign.Center
+            )
+            Text(
+                text = stringResource(R.string.empty_schedule_subtitle),
+                style = MaterialTheme.typography.bodyMedium,
+                color = InkMuted,
+                textAlign = TextAlign.Center
+            )
+        }
+    }
+}
